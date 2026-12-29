@@ -29,6 +29,7 @@ export const ui = {
     themeToDark: 'Switch to dark theme',
     langSwitch: 'Ver en español',
     githubLabel: 'GitHub profile',
+    linkedinLabel: 'LinkedIn profile',
     nav: {
       home: 'Home',
       experience: 'Experience',
@@ -112,6 +113,7 @@ export const ui = {
     themeToDark: 'Cambiar a tema oscuro',
     langSwitch: 'View in English',
     githubLabel: 'Perfil de GitHub',
+    linkedinLabel: 'Perfil de LinkedIn',
     nav: {
       home: 'Inicio',
       experience: 'Experiencia',

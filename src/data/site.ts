@@ -97,7 +97,10 @@ export const site: Record<Locale, SiteContent> = {
       'Technical leadership, complex problem analysis and resolution, client communication, knowledge transfer, training, technical documentation and continuous learning.',
     additionalTech:
       'VB.NET, WPF, XAML, Windows Forms, Silverlight, WCF, ASP.NET Web Forms and Node.js.',
-    socials: [{ label: 'GitHub', href: 'https://github.com/cfvega81' }],
+    socials: [
+      { label: 'GitHub', href: 'https://github.com/cfvega81' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/cfvega81/' },
+    ],
   },
   es: {
     name: 'César Fernando Vega Vázquez',
@@ -176,6 +179,9 @@ export const site: Record<Locale, SiteContent> = {
       'Liderazgo técnico, análisis y resolución de problemas complejos, comunicación con clientes, transferencia de conocimiento, capacitación, documentación técnica y aprendizaje continuo.',
     additionalTech:
       'VB.NET, WPF, XAML, Windows Forms, Silverlight, WCF, ASP.NET Web Forms y Node.js.',
-    socials: [{ label: 'GitHub', href: 'https://github.com/cfvega81' }],
+    socials: [
+      { label: 'GitHub', href: 'https://github.com/cfvega81' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/cfvega81/' },
+    ],
   },
 };

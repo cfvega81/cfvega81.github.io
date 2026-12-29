@@ -32,6 +32,7 @@ const notes = (await getCollection('notas', ({ data }) => !data.draft))
 
 const currentRoles = experience[locale].filter((role) => !role.earlier).slice(0, 2);
 const github = content.socials.find((social) => social.label.toLowerCase() === 'github');
+const linkedin = content.socials.find((social) => social.label.toLowerCase() === 'linkedin');
 ---
 
 <BaseLayout>
@@ -175,6 +176,14 @@ const github = content.socials.find((social) => social.label.toLowerCase() === '
                 <a href={github.href} target="_blank" rel="noopener noreferrer">
                   <Icon name="github" size={14} />
                   {github.label}
+                </a>
+              )
+            }
+            {
+              linkedin && (
+                <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
+                  <Icon name="linkedin" size={14} />
+                  {linkedin.label}
                 </a>
               )
             }

@@ -37,6 +37,7 @@ const spanishPath = isNotFound ? '/es/' : locale === 'es' ? path : switchPath;
 
 const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
 const github = content.socials.find((social) => social.label.toLowerCase() === 'github');
+const linkedin = content.socials.find((social) => social.label.toLowerCase() === 'linkedin');
 ---
 
 <!doctype html>
@@ -99,6 +100,20 @@ const github = content.socials.find((social) => social.label.toLowerCase() === '
                 title={t.githubLabel}
               >
                 <Icon name="github" size={16} />
+              </a>
+            )
+          }
+          {
+            linkedin && (
+              <a
+                class="nav-icon"
+                href={linkedin.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.linkedinLabel}
+                title={t.linkedinLabel}
+              >
+                <Icon name="linkedin" size={16} />
               </a>
             )
           }
