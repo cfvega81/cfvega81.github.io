@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.summary } = Astro.props;
+const pageTitle = title ? `${title} — ${site.shortName}` : `${site.name} — ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="generator" content={Astro.generator} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#faf7f2" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">{site.name}</a>
+        <nav class="nav" aria-label="Navegación principal">
+          {
+            site.nav.map((item) => {
+              const itemPath = item.href.replace(/\/$/, '') || '/';
+              const current = path === itemPath || (itemPath !== '/' && path.startsWith(itemPath));
+              return (
+                <a href={item.href} aria-current={current ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <button class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+            <span aria-hidden="true" id="theme-icon">◐</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>
+          {
+            site.socials.map((social, index) => (
+              <>
+                {index > 0 && <span aria-hidden="true"> · </span>}
+                <a href={social.href} rel="noopener noreferrer" target="_blank">
+                  {social.label}
+                </a>
+              </>
+            ))
+          }
+        </span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.querySelector('.theme-toggle');
+        const icon = document.getElementById('theme-icon');
+        const sync = () => {
+          const dark = document.documentElement.dataset.theme === 'dark';
+          if (icon) icon.textContent = dark ? '☀' : '☾';
+        };
+        sync();
+        btn?.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

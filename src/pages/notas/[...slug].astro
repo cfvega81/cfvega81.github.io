@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('notas', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'notas'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, tags } = post.data;
+const formatted = date.toLocaleDateString('es-AR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="prose">
+    <a class="back-link" href="/notas/">← Todas las notas</a>
+    <header class="article-header">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="meta">
+        <time datetime={date.toISOString()}>{formatted}</time>
+      </div>
+      {
+        tags.length > 0 && (
+          <div class="tags" style="margin-top: 1rem;">
+            {tags.map((tag) => <span class="tag">{tag}</span>)}
+          </div>
+        )
+      }
+    </header>
+
+    <Content />
+  </article>
+</BaseLayout>

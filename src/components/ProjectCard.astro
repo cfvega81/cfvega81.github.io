@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'proyectos'>;
+}
+
+const { project } = Astro.props;
+const { title, description, date, stack } = project.data;
+const href = `/proyectos/${project.id}/`;
+---
+
+<a class="card" href={href}>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="card-meta">
+    <span>{date.getFullYear()}</span>
+    {stack.length > 0 && <span aria-hidden="true">·</span>}
+    <span class="tags">
+      {stack.slice(0, 3).map((item) => <span class="tag">{item}</span>)}
+    </span>
+  </div>
+</a>

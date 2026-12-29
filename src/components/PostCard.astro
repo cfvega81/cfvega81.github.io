@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'notas'>;
+}
+
+const { post } = Astro.props;
+const { title, description, date, tags } = post.data;
+const href = `/notas/${post.id}/`;
+const formatted = date.toLocaleDateString('es-AR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<a class="card" href={href}>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="card-meta">
+    <time datetime={date.toISOString()}>{formatted}</time>
+    {tags.length > 0 && <span aria-hidden="true">·</span>}
+    <span class="tags">
+      {tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+    </span>
+  </div>
+</a>
