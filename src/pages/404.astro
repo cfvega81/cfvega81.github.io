@@ -8,11 +8,13 @@ const content = site.en;
 ---
 
 <BaseLayout title={t.notFound.title}>
-  <div class="container">
+  <div class="container not-found">
     <p class="eyebrow">{t.notFound.eyebrow}</p>
     <h1>{t.notFound.title}</h1>
     <p class="lead">{t.notFound.lead}</p>
-    <p><a class="button" href="/">{t.notFound.back}</a></p>
-    <p><a href="/es/">{content.shortName} en español →</a></p>
+    <div class="actions">
+      <a class="button" href="/">{t.notFound.back}</a>
+      <a class="button ghost" href="/es/">{content.shortName} en español →</a>
+    </div>
   </div>
 </BaseLayout>

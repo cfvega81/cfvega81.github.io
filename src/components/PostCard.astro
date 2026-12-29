@@ -14,14 +14,12 @@ const { slug } = splitContentId(post.id);
 const href = notePath(slug, locale);
 ---
 
-<a class="card" href={href}>
-  <h3>{title}</h3>
+<a class="note-card" href={href}>
+  <h2>{title}</h2>
   <p>{description}</p>
-  <div class="card-meta">
+  <div class="note-card-meta">
     <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
     {tags.length > 0 && <span aria-hidden="true">·</span>}
-    <span class="tags">
-      {tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
-    </span>
+    {tags.length > 0 && <span>{tags.join(' · ')}</span>}
   </div>
 </a>

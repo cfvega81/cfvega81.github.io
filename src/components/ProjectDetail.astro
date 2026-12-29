@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, routes, ui, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+import ProjectDiagram from './ProjectDiagram.astro';
+import { routes, ui, type Locale } from '../i18n';
 import { render, type CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -11,18 +13,18 @@ interface Props {
 const { project, locale } = Astro.props;
 const t = ui[locale];
 const { Content } = await render(project);
-const { title, description, date, role, stack, link, repo } = project.data;
+const { title, description, role, stack, link, repo } = project.data;
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="prose">
+  <article class="article">
     <a class="back-link" href={routes[locale].projects}>← {t.projects.back}</a>
     <header class="article-header">
+      <p class="eyebrow">{t.projects.eyebrow}</p>
       <h1>{title}</h1>
       <p class="lead">{description}</p>
-      <div class="meta">
-        <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
-        {role && <span>· {t.projects.role}: {role}</span>}
+      <div class="article-meta">
+        {role && <span>{t.projects.role}: {role}</span>}
       </div>
       {
         stack.length > 0 && (
@@ -33,14 +35,29 @@ const { title, description, date, role, stack, link, repo } = project.data;
       }
     </header>
 
-    <Content />
+    <div class="article-hero">
+      <ProjectDiagram locale={locale} />
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
 
     {
       (link || repo) && (
-        <p style="margin-top: 2.5rem;">
-          {link && <a href={link} target="_blank" rel="noopener noreferrer">{t.projects.viewProject} →</a>}
-          {link && repo && ' · '}
-          {repo && <a href={repo} target="_blank" rel="noopener noreferrer">{t.projects.code} →</a>}
+        <p style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+          {link && (
+            <a class="button" href={link} target="_blank" rel="noopener noreferrer">
+              {t.projects.viewProject}
+              <Icon name="externalLink" size={14} />
+            </a>
+          )}
+          {repo && (
+            <a class="button ghost" href={repo} target="_blank" rel="noopener noreferrer">
+              {t.projects.code}
+              <Icon name="externalLink" size={14} />
+            </a>
+          )}
         </p>
       )
     }

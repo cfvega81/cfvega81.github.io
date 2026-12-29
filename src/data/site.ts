@@ -5,11 +5,13 @@ export interface SiteContent {
   shortName: string;
   role: string;
   discipline: string;
+  intro: string;
   summary: string;
   location: string;
   email: string;
-  phone: string;
+  cvUrl: string;
   strengths: string[];
+  homeTech: string[];
   skillGroups: { label: string; items: string }[];
   education: { institution: string; period: string; detail: string }[];
   additionalSkills: string;
@@ -23,19 +25,34 @@ export const site: Record<Locale, SiteContent> = {
     shortName: 'César Vega',
     role: 'Senior Software Engineer | Software Architect | .NET Specialist',
     discipline: 'Software Engineering',
+    intro:
+      'Senior software engineer with over 20 years of experience in enterprise software development, software architecture, systems integration and legacy modernization.',
     summary:
       'Senior software engineer with over 20 years of experience in enterprise software development, software architecture and technical leadership. Specializing in the .NET ecosystem, full-stack applications, systems integration and legacy modernization. Experience across financial services, transportation, healthcare and service industries, including leadership of teams of up to 20 people. Focused on hands-on engineering, quality deliverables and alignment with business objectives. Progressively adopting AI in software engineering.',
     location: 'Culiacán, Sinaloa, Mexico',
     email: 'cfernando.vega@gmail.com',
-    phone: '+52 667 132 2241',
+    cvUrl: '/cv/CV_Cesar_Vega_Diseno_Profesional_EN.pdf',
     strengths: [
       'Over 20 years of experience',
-      'Software architecture and .NET expertise',
-      'Leadership of teams of up to 20 people',
-      'Legacy system modernization',
-      'Enterprise systems integration',
+      'Software architecture and .NET ecosystem',
+      'Technical leadership',
+      'Legacy modernization',
+      'Enterprise integration',
       'Complex problem-solving',
       'AI-assisted development',
+    ],
+    homeTech: [
+      '.NET',
+      'C#',
+      'Blazor',
+      'Angular',
+      'React',
+      'Next.js',
+      'SQL Server',
+      'PostgreSQL',
+      'Azure',
+      'GitHub Actions',
+      'AI Engineering',
     ],
     skillGroups: [
       {
@@ -87,19 +104,34 @@ export const site: Record<Locale, SiteContent> = {
     shortName: 'César Vega',
     role: 'Senior Software Engineer | Software Architect | .NET Specialist',
     discipline: 'Ingeniería de Software',
+    intro:
+      'Ingeniero de software senior con más de 20 años de experiencia en desarrollo de soluciones empresariales, arquitectura de software, integración de sistemas y modernización de plataformas legadas.',
     summary:
       'Ingeniero de software senior con más de 20 años de trayectoria en desarrollo de soluciones empresariales, arquitectura de software y liderazgo técnico. Especializado en el ecosistema .NET, aplicaciones full stack, integración de sistemas y modernización de plataformas legadas. Experiencia en sectores financiero, transporte, salud y servicios, así como en coordinación de equipos de hasta 20 personas. Orientado a la ejecución técnica, la calidad de los entregables y la alineación de soluciones con objetivos de negocio. Adopción progresiva de IA aplicada a la ingeniería de software.',
     location: 'Culiacán, Sinaloa, México',
     email: 'cfernando.vega@gmail.com',
-    phone: '+52 667 132 2241',
+    cvUrl: '/cv/CV_Cesar_Vega_Diseno_Profesional_ES.pdf',
     strengths: [
       'Más de 20 años de experiencia',
       'Arquitectura de software y ecosistema .NET',
-      'Liderazgo de equipos de hasta 20 personas',
+      'Liderazgo técnico',
       'Modernización de sistemas legados',
       'Integración de sistemas empresariales',
       'Resolución de problemas complejos',
       'Desarrollo asistido por IA',
+    ],
+    homeTech: [
+      '.NET',
+      'C#',
+      'Blazor',
+      'Angular',
+      'React',
+      'Next.js',
+      'SQL Server',
+      'PostgreSQL',
+      'Azure',
+      'GitHub Actions',
+      'AI Engineering',
     ],
     skillGroups: [
       {

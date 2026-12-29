@@ -18,8 +18,8 @@ const posts = (await getCollection('notas', ({ data }) => !data.draft))
 ---
 
 <BaseLayout title={t.notes.title} description={t.notes.lead}>
-  <div class="container">
-    <header class="article-header">
+  <div class="container page">
+    <header class="page-header">
       <p class="eyebrow">{t.notes.eyebrow}</p>
       <h1>{t.notes.title}</h1>
       <p class="lead">{t.notes.lead}</p>
@@ -27,7 +27,7 @@ const posts = (await getCollection('notas', ({ data }) => !data.draft))
 
     {
       posts.length > 0 ? (
-        <div class="grid">
+        <div class="notes-grid">
           {posts.map((post) => <PostCard post={post} locale={locale} />)}
         </div>
       ) : (

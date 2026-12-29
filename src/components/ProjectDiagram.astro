@@ -1,0 +1,46 @@
+---
+import { ui, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale].home;
+---
+
+<div class="diagram" role="img" aria-label={t.diagramLabel}>
+  <svg class="diagram-svg" viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g stroke="var(--diagram-line)" stroke-width="1">
+      <path d="M18 150h384" stroke-dasharray="3 5" opacity="0.7" />
+      <path d="M18 34h384" stroke-dasharray="3 5" opacity="0.45" />
+      <circle cx="24" cy="24" r="3" fill="var(--diagram-blue)" stroke="none" />
+      <circle cx="396" cy="24" r="2" fill="var(--diagram-accent)" stroke="none" />
+    </g>
+
+    <g stroke="var(--diagram-accent)" stroke-width="1.4" opacity="0.8">
+      <path d="M130 74h22" />
+      <path d="M270 74h22" />
+      <path d="M72 106v18h272v-18" />
+      <path d="M200 124v16" />
+    </g>
+
+    <g>
+      <rect x="18" y="48" width="112" height="54" rx="10" fill="var(--diagram-box)" stroke="var(--diagram-line)" />
+      <text x="74" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramFrontend}</text>
+
+      <rect x="152" y="48" width="118" height="54" rx="10" fill="var(--diagram-box-strong)" stroke="var(--diagram-blue)" />
+      <text x="211" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramApplication}</text>
+
+      <rect x="292" y="48" width="110" height="54" rx="10" fill="var(--diagram-box)" stroke="var(--diagram-line)" />
+      <text x="347" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramIntegration}</text>
+    </g>
+
+    <g>
+      <rect x="168" y="138" width="64" height="20" rx="6" fill="var(--diagram-box)" stroke="var(--diagram-line)" opacity="0.9" />
+      <circle cx="180" cy="148" r="2.5" fill="var(--diagram-accent)" />
+      <path d="M188 148h32" stroke="var(--diagram-line)" stroke-width="2" stroke-linecap="round" />
+    </g>
+  </svg>
+  <span class="diagram-caption">{t.diagramLabel}</span>
+</div>

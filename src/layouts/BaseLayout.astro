@@ -1,4 +1,9 @@
 ---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import {
   getLocaleFromPath,
@@ -8,7 +13,6 @@ import {
   ui,
   type RouteKey,
 } from '../i18n';
-import '../styles/global.css';
 
 interface Props {
   title?: string;
@@ -26,15 +30,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const normalizedPath = path.replace(/\/$/, '') || '/';
 
-const switchPath = switchLocalePath(path);
-const englishPath = locale === 'en' ? path : switchPath;
-const spanishPath = locale === 'es' ? path : switchPath;
+const isNotFound = path === '/404' || path === '/404/' || path === '/404.html';
+const switchPath = isNotFound ? (locale === 'en' ? '/es/' : '/') : switchLocalePath(path);
+const englishPath = isNotFound ? '/' : locale === 'en' ? path : switchPath;
+const spanishPath = isNotFound ? '/es/' : locale === 'es' ? path : switchPath;
 
 const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
+const github = content.socials.find((social) => social.label.toLowerCase() === 'github');
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,15 +56,15 @@ const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'es' ? 'es_MX' : 'en_US'} />
-    <meta name="theme-color" content="#faf7f2" />
+    <meta name="theme-color" content="#060f20" />
     <script is:inline>
       (() => {
         try {
           const saved = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const theme = saved || (prefersDark ? 'dark' : 'light');
-          document.documentElement.dataset.theme = theme;
-        } catch {}
+          document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
       })();
     </script>
   </head>
@@ -82,6 +88,20 @@ const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
               );
             })
           }
+          {
+            github && (
+              <a
+                class="nav-icon"
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.githubLabel}
+                title={t.githubLabel}
+              >
+                <Icon name="github" size={16} />
+              </a>
+            )
+          }
           <a
             class="lang-switch"
             href={switchPath}
@@ -92,8 +112,16 @@ const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
           >
             {other.toUpperCase()}
           </a>
-          <button class="theme-toggle" type="button" aria-label={t.themeToggle} title={t.themeToggle}>
-            <span aria-hidden="true" id="theme-icon">◐</span>
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label={t.themeToggle}
+            title={t.themeToggle}
+            data-label-light={t.themeToLight}
+            data-label-dark={t.themeToDark}
+          >
+            <Icon name="sun" size={16} class="icon-sun" />
+            <Icon name="moon" size={16} class="icon-moon" />
           </button>
         </nav>
       </div>
@@ -105,7 +133,7 @@ const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} {content.name}</span>
+        <span>© {new Date().getFullYear()} {content.shortName} · {content.discipline}</span>
         <span>
           {
             content.socials.map((social, index) => (
@@ -124,14 +152,16 @@ const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
     <script is:inline>
       (() => {
         const btn = document.querySelector('.theme-toggle');
-        const icon = document.getElementById('theme-icon');
+        if (!btn) return;
         const sync = () => {
-          const dark = document.documentElement.dataset.theme === 'dark';
-          if (icon) icon.textContent = dark ? '☀' : '☾';
+          const dark = document.documentElement.dataset.theme !== 'light';
+          btn.setAttribute('aria-label', dark ? btn.dataset.labelLight : btn.dataset.labelDark);
+          btn.setAttribute('title', dark ? btn.dataset.labelLight : btn.dataset.labelDark);
         };
         sync();
-        btn?.addEventListener('click', () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        btn.addEventListener('click', () => {
+          const next =
+            document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
           document.documentElement.dataset.theme = next;
           try {
             localStorage.setItem('theme', next);

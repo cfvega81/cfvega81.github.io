@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from './ProjectCard.astro';
-import PostCard from './PostCard.astro';
+import Icon from './Icon.astro';
+import ProjectDiagram from './ProjectDiagram.astro';
 import { site } from '../data/site';
 import { experience } from '../data/experience';
-import { routes, ui, type Locale } from '../i18n';
-import { splitContentId } from '../lib/content';
+import { formatDate, routes, ui, type Locale } from '../i18n';
+import { notePath, splitContentId } from '../lib/content';
 import { getCollection } from 'astro:content';
 
 interface Props {
@@ -15,114 +15,234 @@ interface Props {
 const { locale } = Astro.props;
 const content = site[locale];
 const t = ui[locale];
+const home = t.home;
 
 const projects = (await getCollection('proyectos'))
   .filter((entry) => splitContentId(entry.id).locale === locale)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const featured = projects.filter((p) => p.data.featured).slice(0, 3);
-const shownProjects = featured.length > 0 ? featured : projects.slice(0, 3);
+
+const featured = projects.filter((project) => project.data.featured);
+const primaryProject = featured[0] ?? projects[0];
+const moreProjects = projects.filter((project) => project.id !== primaryProject?.id).slice(0, 3);
 
 const notes = (await getCollection('notas', ({ data }) => !data.draft))
   .filter((entry) => splitContentId(entry.id).locale === locale)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-const recentRoles = experience[locale].slice(0, 2);
+const currentRoles = experience[locale].filter((role) => !role.earlier).slice(0, 2);
+const github = content.socials.find((social) => social.label.toLowerCase() === 'github');
 ---
 
 <BaseLayout>
-  <div class="container">
-    <section class="hero">
-      <div>
+  <div class="container home">
+    <div class="bento">
+      <section class="card card-intro bento-intro" aria-labelledby="intro-title">
         <p class="eyebrow">{content.discipline}</p>
-        <h1>{content.name}</h1>
-        <p class="role-line">{content.role}</p>
-        <p class="lead">{content.summary}</p>
-        <div class="actions">
-          <a class="button" href={routes[locale].projects}>{t.home.ctaProjects}</a>
-          <a class="button ghost" href={routes[locale].experience}>{t.home.ctaExperience}</a>
+        <h1 id="intro-title">{content.name}</h1>
+        <p class="intro-role">{content.role}</p>
+        <p class="intro-text">{content.intro}</p>
+        <div class="intro-actions">
+          <a class="button" href={routes[locale].projects}>{home.exploreWork}</a>
+          <a class="button ghost" href={routes[locale].experience}>{home.viewExperience}</a>
+          <a class="intro-download" href={content.cvUrl} download>
+            <Icon name="download" size={14} />
+            {home.downloadCv}
+          </a>
         </div>
-      </div>
-      <aside class="hero-card" aria-label={t.home.eyebrow}>
-        <dl>
-          <div>
-            <dt>{t.home.cardRole}</dt>
-            <dd>{content.role}</dd>
-          </div>
-          <div>
-            <dt>{t.home.cardLocation}</dt>
-            <dd>{content.location}</dd>
-          </div>
-          <div>
-            <dt>{t.home.cardEmail}</dt>
-            <dd><a href={`mailto:${content.email}`}>{content.email}</a></dd>
-          </div>
-          <div>
-            <dt>{t.home.cardPhone}</dt>
-            <dd><a href={`tel:${content.phone.replace(/\s+/g, '')}`}>{content.phone}</a></dd>
-          </div>
-        </dl>
+      </section>
+
+      <aside class="card card-identity bento-identity" aria-label={content.name}>
+        <svg class="identity-mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <circle cx="80" cy="80" r="68" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" />
+          <circle cx="80" cy="80" r="55" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4 5" />
+          <g stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round">
+            <path d="M80 12v14" />
+            <path d="M80 134v14" />
+            <path d="M12 80h14" />
+            <path d="M134 80h14" />
+            <path d="M32 32l10 10" />
+            <path d="M118 118l10 10" />
+            <path d="M128 32l-10 10" />
+            <path d="M42 118l-10 10" />
+          </g>
+          <g fill="var(--diagram-accent)">
+            <circle cx="80" cy="12" r="3" />
+            <circle cx="80" cy="148" r="3" />
+            <circle cx="12" cy="80" r="3" />
+            <circle cx="148" cy="80" r="3" />
+          </g>
+          <rect x="47" y="47" width="66" height="66" rx="15" fill="var(--diagram-box)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+          <g stroke="var(--diagram-accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M70 68l-11 12 11 12" />
+            <path d="M90 68l11 12-11 12" />
+            <path d="M83 64l-6 32" stroke-opacity="0.75" stroke-width="3" />
+          </g>
+        </svg>
+        <p class="identity-name">{content.shortName}</p>
+        <p class="identity-caption">{home.identityLabel}</p>
       </aside>
-    </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>{t.home.strengthsTitle}</h2>
-      </div>
-      <ul class="strengths">
-        {content.strengths.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
+      <section class="card card-strengths bento-strengths" aria-labelledby="strengths-title">
+        <h2 class="eyebrow" id="strengths-title">{home.strengthsEyebrow}</h2>
+        <div class="strengths-figure">
+          <p class="strengths-number">{home.yearsNumber}</p>
+          <p class="strengths-label">{home.yearsLabel}</p>
+        </div>
+        <ul class="strength-list">
+          {content.strengths.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="leadership-note">{home.leadershipNote}</p>
+      </section>
 
-    {
-      shownProjects.length > 0 && (
-        <section class="section">
-          <div class="section-head">
-            <h2>{t.home.projectsTitle}</h2>
-            <p><a href={routes[locale].projects}>{t.home.projectsAll}</a></p>
+      <section class="card card-projects bento-projects" aria-labelledby="projects-title">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">{home.projectsEyebrow}</p>
+            <h2 id="projects-title">{home.projectsTitle}</h2>
           </div>
-          <div class="grid">
-            {shownProjects.map((project) => <ProjectCard project={project} locale={locale} />)}
-          </div>
-        </section>
-      )
-    }
+          <a class="card-head-link" href={routes[locale].projects}>{home.projectsAll} →</a>
+        </div>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>{t.home.experienceTitle}</h2>
-        <p><a href={routes[locale].experience}>{t.home.experienceAll}</a></p>
-      </div>
-      <div class="timeline">
         {
-          recentRoles.map((role) => (
-            <article class="role">
-              <div class="role-period">{role.period}</div>
-              <div class="role-body">
-                <h3>{role.title}</h3>
-                <p class="role-company">{role.company}</p>
-                <ul>
-                  {role.highlights.slice(0, 2).map((item) => <li>{item}</li>)}
-                </ul>
+          primaryProject ? (
+            <>
+              <div class="featured">
+                <ProjectDiagram locale={locale} />
+                <div class="featured-body">
+                  <p class="featured-eyebrow">{content.discipline}</p>
+                  <h3 class="featured-title">
+                    <a href={`${routes[locale].projects}${splitContentId(primaryProject.id).slug}/`}>
+                      {primaryProject.data.title}
+                    </a>
+                  </h3>
+                  {primaryProject.data.role && (
+                    <p class="featured-role">{primaryProject.data.role}</p>
+                  )}
+                  <p class="featured-desc">{primaryProject.data.description}</p>
+                  {primaryProject.data.stack.length > 0 && (
+                    <div class="tags">
+                      {primaryProject.data.stack.slice(0, 6).map((item) => <span class="tag">{item}</span>)}
+                    </div>
+                  )}
+                  <a
+                    class="featured-link"
+                    href={`${routes[locale].projects}${splitContentId(primaryProject.id).slug}/`}
+                  >
+                    {home.viewProject}
+                    <Icon name="arrowUpRight" size={14} />
+                  </a>
+                </div>
               </div>
-            </article>
-          ))
+              {moreProjects.length > 0 && (
+                <div class="featured-more">
+                  <span class="featured-more-label">{home.moreProjects}</span>
+                  {moreProjects.map((project) => (
+                    <a href={`${routes[locale].projects}${splitContentId(project.id).slug}/`}>
+                      {project.data.title}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <p class="home-empty">{t.projects.empty}</p>
+          )
         }
-      </div>
-    </section>
+      </section>
 
-    {
-      notes.length > 0 && (
-        <section class="section">
-          <div class="section-head">
-            <h2>{t.home.notesTitle}</h2>
-            <p><a href={routes[locale].notes}>{t.home.notesAll}</a></p>
+      <section class="card card-tech bento-tech" aria-labelledby="tech-title">
+        <p class="eyebrow">{home.techEyebrow}</p>
+        <h2 id="tech-title">{home.techTitle}</h2>
+        <ul class="tech-cloud">
+          {content.homeTech.map((tech) => <li class="tech-chip">{tech}</li>)}
+        </ul>
+        <p class="tech-note">{home.techNote}</p>
+      </section>
+
+      <section class="card card-contact bento-contact" aria-labelledby="contact-title">
+        <p class="eyebrow">{home.contactEyebrow}</p>
+        <h2 class="contact-title" id="contact-title">{home.contactTitle}</h2>
+        <p class="contact-body">{home.contactBody}</p>
+        <p class="contact-meta">
+          <span>{home.contactLocationLabel}: {content.location}</span>
+          <a href={`mailto:${content.email}`}>{content.email}</a>
+        </p>
+        <div class="contact-bottom">
+          <div class="contact-links">
+            {
+              github && (
+                <a href={github.href} target="_blank" rel="noopener noreferrer">
+                  <Icon name="github" size={14} />
+                  {github.label}
+                </a>
+              )
+            }
+            <a href={content.cvUrl} download>
+              <Icon name="download" size={14} />
+              {home.downloadCv}
+            </a>
           </div>
-          <div class="grid">
-            {notes.map((post) => <PostCard post={post} locale={locale} />)}
-          </div>
-        </section>
-      )
-    }
+          <a class="contact-arrow" href={`mailto:${content.email}`} aria-label={home.contactEmailLabel}>
+            <Icon name="arrowUpRight" size={22} />
+          </a>
+        </div>
+      </section>
+
+      <section class="card card-surface bento-experience" aria-labelledby="experience-title">
+        <div class="card-head">
+          <h2 id="experience-title">{home.experienceEyebrow}</h2>
+          <a class="card-head-link" href={routes[locale].experience}>{home.experienceAll} →</a>
+        </div>
+        <ul class="xp-list">
+          {
+            currentRoles.map((role) => (
+              <li class="xp-item">
+                <div class="xp-row">
+                  <p class="xp-company">{role.company}</p>
+                  <span class="xp-period">{role.period}</span>
+                </div>
+                <p class="xp-title">{role.title}</p>
+                {role.highlights[0] && <p class="xp-brief">{role.highlights[0]}</p>}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="card-note-foot">{home.concurrentNote}</p>
+      </section>
+
+      <section class="card card-surface bento-notes" aria-labelledby="notes-title">
+        <div class="card-head">
+          <h2 id="notes-title">{home.notesEyebrow}</h2>
+          <a class="card-head-link" href={routes[locale].notes}>{home.notesAll} →</a>
+        </div>
+        {
+          notes.length > 0 ? (
+            <ul class="home-note-list">
+              {notes.map((post) => {
+                const slug = splitContentId(post.id).slug;
+                return (
+                  <li>
+                    <a class="home-note" href={notePath(slug, locale)}>
+                      <span class="home-note-dot" aria-hidden="true" />
+                      <span>
+                        <h3 class="home-note-title">{post.data.title}</h3>
+                        <p class="home-note-meta">
+                          {formatDate(post.data.date, locale)}
+                          {post.data.tags.length > 0 && ` · ${post.data.tags.join(' · ')}`}
+                        </p>
+                      </span>
+                      <Icon name="arrowUpRight" size={15} class="home-note-arrow" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p class="home-empty">{home.notesEmpty}</p>
+          )
+        }
+      </section>
+    </div>
   </div>
 </BaseLayout>

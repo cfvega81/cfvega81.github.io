@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, type Locale } from '../i18n';
+import ProjectDiagram from './ProjectDiagram.astro';
 import { projectPath, splitContentId } from '../lib/content';
+import { ui, type Locale } from '../i18n';
 
 interface Props {
   project: CollectionEntry<'proyectos'>;
@@ -9,19 +10,25 @@ interface Props {
 }
 
 const { project, locale } = Astro.props;
-const { title, description, date, stack } = project.data;
+const t = ui[locale];
+const { title, description, role, stack } = project.data;
 const { slug } = splitContentId(project.id);
 const href = projectPath(slug, locale);
 ---
 
-<a class="card" href={href}>
-  <h3>{title}</h3>
+<a class="project-card" href={href}>
+  <ProjectDiagram locale={locale} />
+  <h2>{title}</h2>
+  {role && <p class="featured-role">{t.projects.role}: {role}</p>}
   <p>{description}</p>
-  <div class="card-meta">
-    <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
-    {stack.length > 0 && <span aria-hidden="true">·</span>}
-    <span class="tags">
-      {stack.slice(0, 3).map((item) => <span class="tag">{item}</span>)}
-    </span>
+  {
+    stack.length > 0 && (
+      <div class="tags">
+        {stack.slice(0, 7).map((item) => <span class="tag">{item}</span>)}
+      </div>
+    )
+  }
+  <div class="project-card-foot">
+    <span class="project-card-link">{t.projects.viewProject} →</span>
   </div>
 </a>

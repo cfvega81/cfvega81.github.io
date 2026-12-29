@@ -15,12 +15,13 @@ const { title, description, date, tags } = post.data;
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="prose">
+  <article class="article">
     <a class="back-link" href={routes[locale].notes}>← {t.notes.back}</a>
     <header class="article-header">
+      <p class="eyebrow">{t.notes.eyebrow}</p>
       <h1>{title}</h1>
       <p class="lead">{description}</p>
-      <div class="meta">
+      <div class="article-meta">
         <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
       </div>
       {
@@ -32,6 +33,8 @@ const { title, description, date, tags } = post.data;
       }
     </header>
 
-    <Content />
+    <div class="prose">
+      <Content />
+    </div>
   </article>
 </BaseLayout>
