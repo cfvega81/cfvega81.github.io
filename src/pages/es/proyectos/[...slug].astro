@@ -1,0 +1,21 @@
+---
+import ProjectDetail from '../../../components/ProjectDetail.astro';
+import { splitContentId } from '../../../lib/content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('proyectos');
+  return projects
+    .map((project) => ({ project, ...splitContentId(project.id) }))
+    .filter(({ locale }) => locale === 'es')
+    .map(({ project, slug }) => ({ params: { slug }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'proyectos'>;
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectDetail project={project} locale="es" />

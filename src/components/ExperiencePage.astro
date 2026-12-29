@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { experience } from '../data/experience';
+import { ui, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const content = site[locale];
+const t = ui[locale];
+
+const currentRoles = experience[locale].filter((role) => !role.earlier);
+const earlierRoles = experience[locale].filter((role) => role.earlier);
+---
+
+<BaseLayout title={t.experience.title} description={t.experience.lead}>
+  <div class="container">
+    <header class="article-header">
+      <p class="eyebrow">{t.nav.experience}</p>
+      <h1>{t.experience.title}</h1>
+      <p class="lead">{t.experience.lead}</p>
+    </header>
+
+    <section>
+      <h2>{t.experience.currentTitle}</h2>
+      <div class="timeline" style="margin-top: 1.5rem;">
+        {
+          currentRoles.map((role) => (
+            <article class="role">
+              <div class="role-period">{role.period}</div>
+              <div class="role-body">
+                <h3>{role.title}</h3>
+                <p class="role-company">{role.company}</p>
+                <ul>
+                  {role.highlights.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{t.experience.earlierTitle}</h2>
+      <div class="timeline" style="margin-top: 1.5rem;">
+        {
+          earlierRoles.map((role) => (
+            <article class="role">
+              <div class="role-period">{role.period}</div>
+              <div class="role-body">
+                <h3>{role.title}</h3>
+                <p class="role-company">{role.company}</p>
+                <ul>
+                  {role.highlights.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{t.experience.skillsTitle}</h2>
+      <dl class="skill-list">
+        {
+          content.skillGroups.map((group) => (
+            <div>
+              <dt>{group.label}</dt>
+              <dd>{group.items}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>{t.experience.educationTitle}</h2>
+      <div class="timeline" style="margin-top: 1.5rem;">
+        {
+          content.education.map((item) => (
+            <article class="role">
+              <div class="role-period">{item.period}</div>
+              <div class="role-body">
+                <h3>{item.institution}</h3>
+                <p>{item.detail}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{t.experience.additionalTitle}</h2>
+      <p>{content.additionalSkills}</p>
+      <p>
+        <strong>{t.experience.additionalTech}:</strong> {content.additionalTech}
+      </p>
+    </section>
+  </div>
+</BaseLayout>

@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 const proyectos = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/proyectos' }),
   schema: z.object({
+    locale: z.enum(['en', 'es']),
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
@@ -18,6 +19,7 @@ const proyectos = defineCollection({
 const notas = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/notas' }),
   schema: z.object({
+    locale: z.enum(['en', 'es']),
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),

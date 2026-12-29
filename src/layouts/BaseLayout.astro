@@ -1,5 +1,13 @@
 ---
 import { site } from '../data/site';
+import {
+  getLocaleFromPath,
+  otherLocale,
+  routes,
+  switchLocalePath,
+  ui,
+  type RouteKey,
+} from '../i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -7,25 +15,41 @@ interface Props {
   description?: string;
 }
 
-const { title, description = site.summary } = Astro.props;
-const pageTitle = title ? `${title} — ${site.shortName}` : `${site.name} — ${site.role}`;
+const locale = getLocaleFromPath(Astro.url.pathname);
+const content = site[locale];
+const t = ui[locale];
+const other = otherLocale(locale);
+
+const { title, description = content.summary } = Astro.props;
+const pageTitle = title ? `${title} — ${content.shortName}` : `${content.name} — ${content.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname;
+const normalizedPath = path.replace(/\/$/, '') || '/';
+
+const switchPath = switchLocalePath(path);
+const englishPath = locale === 'en' ? path : switchPath;
+const spanishPath = locale === 'es' ? path : switchPath;
+
+const navKeys: RouteKey[] = ['home', 'experience', 'projects', 'notes'];
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(englishPath, Astro.site)} />
+    <link rel="alternate" hreflang="es" href={new URL(spanishPath, Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(englishPath, Astro.site)} />
     <meta name="generator" content={Astro.generator} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_MX' : 'en_US'} />
     <meta name="theme-color" content="#faf7f2" />
     <script is:inline>
       (() => {
@@ -39,23 +63,36 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#contenido">{t.skip}</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/">{site.name}</a>
-        <nav class="nav" aria-label="Navegación principal">
+        <a class="brand" href={routes[locale].home}>{content.shortName}</a>
+        <nav class="nav" aria-label={t.navAria}>
           {
-            site.nav.map((item) => {
-              const itemPath = item.href.replace(/\/$/, '') || '/';
-              const current = path === itemPath || (itemPath !== '/' && path.startsWith(itemPath));
+            navKeys.map((key) => {
+              const href = routes[locale][key];
+              const itemPath = href.replace(/\/$/, '') || '/';
+              const current =
+                normalizedPath === itemPath ||
+                (itemPath !== '/' && normalizedPath.startsWith(itemPath));
               return (
-                <a href={item.href} aria-current={current ? 'page' : undefined}>
-                  {item.label}
+                <a href={href} aria-current={current ? 'page' : undefined}>
+                  {t.nav[key]}
                 </a>
               );
             })
           }
-          <button class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+          <a
+            class="lang-switch"
+            href={switchPath}
+            hreflang={other}
+            lang={other}
+            aria-label={t.langSwitch}
+            title={t.langSwitch}
+          >
+            {other.toUpperCase()}
+          </a>
+          <button class="theme-toggle" type="button" aria-label={t.themeToggle} title={t.themeToggle}>
             <span aria-hidden="true" id="theme-icon">◐</span>
           </button>
         </nav>
@@ -68,10 +105,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>© {new Date().getFullYear()} {content.name}</span>
         <span>
           {
-            site.socials.map((social, index) => (
+            content.socials.map((social, index) => (
               <>
                 {index > 0 && <span aria-hidden="true"> · </span>}
                 <a href={social.href} rel="noopener noreferrer" target="_blank">

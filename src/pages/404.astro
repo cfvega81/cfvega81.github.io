@@ -1,12 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { ui } from '../i18n';
+
+const t = ui.en;
+const content = site.en;
 ---
 
-<BaseLayout title="Página no encontrada">
+<BaseLayout title={t.notFound.title}>
   <div class="container">
-    <p class="eyebrow">404</p>
-    <h1>No encontré esa página</h1>
-    <p class="lead">Puede que el enlace haya cambiado o que la página ya no exista.</p>
-    <p><a class="button" href="/">Volver al inicio</a></p>
+    <p class="eyebrow">{t.notFound.eyebrow}</p>
+    <h1>{t.notFound.title}</h1>
+    <p class="lead">{t.notFound.lead}</p>
+    <p><a class="button" href="/">{t.notFound.back}</a></p>
+    <p><a href="/es/">{content.shortName} en español →</a></p>
   </div>
 </BaseLayout>

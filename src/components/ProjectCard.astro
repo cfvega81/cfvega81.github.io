@@ -1,20 +1,24 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { formatDate, type Locale } from '../i18n';
+import { projectPath, splitContentId } from '../lib/content';
 
 interface Props {
   project: CollectionEntry<'proyectos'>;
+  locale: Locale;
 }
 
-const { project } = Astro.props;
+const { project, locale } = Astro.props;
 const { title, description, date, stack } = project.data;
-const href = `/proyectos/${project.id}/`;
+const { slug } = splitContentId(project.id);
+const href = projectPath(slug, locale);
 ---
 
 <a class="card" href={href}>
   <h3>{title}</h3>
   <p>{description}</p>
   <div class="card-meta">
-    <span>{date.getFullYear()}</span>
+    <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
     {stack.length > 0 && <span aria-hidden="true">·</span>}
     <span class="tags">
       {stack.slice(0, 3).map((item) => <span class="tag">{item}</span>)}

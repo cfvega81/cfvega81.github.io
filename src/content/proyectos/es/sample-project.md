@@ -1,4 +1,5 @@
 ---
+locale: es
 title: Proyecto de ejemplo
 description: "Reemplazá este proyecto por uno real: qué problema resolvía y cuál fue tu aporte."
 date: 2026-01-15

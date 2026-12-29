@@ -195,6 +195,69 @@ a:hover {
   background: var(--surface-alt);
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-switch:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.role-line {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.75rem 0 1.1rem;
+}
+
+.strengths {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+}
+
+.strengths li {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.skill-list {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.5rem 0 0;
+}
+
+.skill-list dt {
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.skill-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+
 /* Main */
 main {
   padding: 4rem 0 5rem;

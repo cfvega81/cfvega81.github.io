@@ -1,4 +1,5 @@
 ---
+locale: es
 title: Primera nota de ejemplo
 description: Un espacio para escribir aprendizajes técnicos en Markdown.
 date: 2026-02-01
@@ -13,10 +14,11 @@ Documentar decisiones técnicas ayuda a tu yo del futuro y también muestra cóm
 
 ## Cómo agregar una nota
 
-Creá un archivo `.md` en `src/content/notas/` con este front matter:
+Creá un archivo `.md` en `src/content/notas/es/` con este front matter:
 
 ```yaml
 ---
+locale: es
 title: Título de la nota
 description: Resumen breve para listados y SEO
 date: 2026-02-01
@@ -25,4 +27,4 @@ draft: false
 ---
 ```
 
-El archivo aparece automáticamente en `/notas/`.
+El archivo aparece automáticamente en `/es/notas/`.

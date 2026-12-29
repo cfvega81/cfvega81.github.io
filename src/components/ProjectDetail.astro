@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, routes, ui, type Locale } from '../i18n';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'proyectos'>;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const t = ui[locale];
+const { Content } = await render(project);
+const { title, description, date, role, stack, link, repo } = project.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="prose">
+    <a class="back-link" href={routes[locale].projects}>← {t.projects.back}</a>
+    <header class="article-header">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
+        {role && <span>· {t.projects.role}: {role}</span>}
+      </div>
+      {
+        stack.length > 0 && (
+          <div class="tags" style="margin-top: 1rem;">
+            {stack.map((item) => <span class="tag">{item}</span>)}
+          </div>
+        )
+      }
+    </header>
+
+    <Content />
+
+    {
+      (link || repo) && (
+        <p style="margin-top: 2.5rem;">
+          {link && <a href={link} target="_blank" rel="noopener noreferrer">{t.projects.viewProject} →</a>}
+          {link && repo && ' · '}
+          {repo && <a href={repo} target="_blank" rel="noopener noreferrer">{t.projects.code} →</a>}
+        </p>
+      )
+    }
+  </article>
+</BaseLayout>

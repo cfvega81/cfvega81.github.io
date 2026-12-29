@@ -1,25 +1,24 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { formatDate, type Locale } from '../i18n';
+import { notePath, splitContentId } from '../lib/content';
 
 interface Props {
   post: CollectionEntry<'notas'>;
+  locale: Locale;
 }
 
-const { post } = Astro.props;
+const { post, locale } = Astro.props;
 const { title, description, date, tags } = post.data;
-const href = `/notas/${post.id}/`;
-const formatted = date.toLocaleDateString('es-AR', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const { slug } = splitContentId(post.id);
+const href = notePath(slug, locale);
 ---
 
 <a class="card" href={href}>
   <h3>{title}</h3>
   <p>{description}</p>
   <div class="card-meta">
-    <time datetime={date.toISOString()}>{formatted}</time>
+    <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
     {tags.length > 0 && <span aria-hidden="true">·</span>}
     <span class="tags">
       {tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}

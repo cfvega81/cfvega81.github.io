@@ -1,0 +1,21 @@
+---
+import NoteDetail from '../../../components/NoteDetail.astro';
+import { splitContentId } from '../../../lib/content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('notas', ({ data }) => !data.draft);
+  return posts
+    .map((post) => ({ post, ...splitContentId(post.id) }))
+    .filter(({ locale }) => locale === 'es')
+    .map(({ post, slug }) => ({ params: { slug }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'notas'>;
+}
+
+const { post } = Astro.props;
+---
+
+<NoteDetail post={post} locale="es" />

@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import PostCard from './PostCard.astro';
+import { site } from '../data/site';
+import { experience } from '../data/experience';
+import { routes, ui, type Locale } from '../i18n';
+import { splitContentId } from '../lib/content';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const content = site[locale];
+const t = ui[locale];
+
+const projects = (await getCollection('proyectos'))
+  .filter((entry) => splitContentId(entry.id).locale === locale)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const shownProjects = featured.length > 0 ? featured : projects.slice(0, 3);
+
+const notes = (await getCollection('notas', ({ data }) => !data.draft))
+  .filter((entry) => splitContentId(entry.id).locale === locale)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const recentRoles = experience[locale].slice(0, 2);
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">{content.discipline}</p>
+        <h1>{content.name}</h1>
+        <p class="role-line">{content.role}</p>
+        <p class="lead">{content.summary}</p>
+        <div class="actions">
+          <a class="button" href={routes[locale].projects}>{t.home.ctaProjects}</a>
+          <a class="button ghost" href={routes[locale].experience}>{t.home.ctaExperience}</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label={t.home.eyebrow}>
+        <dl>
+          <div>
+            <dt>{t.home.cardRole}</dt>
+            <dd>{content.role}</dd>
+          </div>
+          <div>
+            <dt>{t.home.cardLocation}</dt>
+            <dd>{content.location}</dd>
+          </div>
+          <div>
+            <dt>{t.home.cardEmail}</dt>
+            <dd><a href={`mailto:${content.email}`}>{content.email}</a></dd>
+          </div>
+          <div>
+            <dt>{t.home.cardPhone}</dt>
+            <dd><a href={`tel:${content.phone.replace(/\s+/g, '')}`}>{content.phone}</a></dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>{t.home.strengthsTitle}</h2>
+      </div>
+      <ul class="strengths">
+        {content.strengths.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    {
+      shownProjects.length > 0 && (
+        <section class="section">
+          <div class="section-head">
+            <h2>{t.home.projectsTitle}</h2>
+            <p><a href={routes[locale].projects}>{t.home.projectsAll}</a></p>
+          </div>
+          <div class="grid">
+            {shownProjects.map((project) => <ProjectCard project={project} locale={locale} />)}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <div class="section-head">
+        <h2>{t.home.experienceTitle}</h2>
+        <p><a href={routes[locale].experience}>{t.home.experienceAll}</a></p>
+      </div>
+      <div class="timeline">
+        {
+          recentRoles.map((role) => (
+            <article class="role">
+              <div class="role-period">{role.period}</div>
+              <div class="role-body">
+                <h3>{role.title}</h3>
+                <p class="role-company">{role.company}</p>
+                <ul>
+                  {role.highlights.slice(0, 2).map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      notes.length > 0 && (
+        <section class="section">
+          <div class="section-head">
+            <h2>{t.home.notesTitle}</h2>
+            <p><a href={routes[locale].notes}>{t.home.notesAll}</a></p>
+          </div>
+          <div class="grid">
+            {notes.map((post) => <PostCard post={post} locale={locale} />)}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
