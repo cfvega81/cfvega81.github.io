@@ -1,36 +1,23 @@
 ---
 locale: es
-title: Sistema de gestión de transporte
-description: "Sistema de gestión de transporte con viajes, liquidaciones y facturación electrónica (CFDI y Carta Porte)."
-date: 2008-06-01
+title: "Sistema de gestión de transporte: Carta Porte y CFDI 4.0"
+description: "Adecuaciones para Carta Porte y CFDI 4.0, además de un módulo de gestor de documentos con patrón SAGA y SignalR."
+date: 2021-06-01
 role: Desarrollador Full Stack
-stack:
-  [ASP.NET Core, Aurelia, C#, EF Core, PostgreSQL, CFDI, Carta Porte, GitHub Actions, IIS]
+stack: [Carta Porte, CFDI 4.0, SAGA, SignalR]
 featured: true
 ---
 
 ## Resumen
 
-Diseño, desarrollo y mantenimiento de un sistema de gestión de transporte que cubre viajes, liquidaciones y facturación electrónica, incluyendo CFDI y Carta Porte.
+Adecuaciones del sistema de gestión de transporte para Carta Porte y CFDI 4.0, incluyendo un módulo de gestor de documentos.
 
-## Contexto de negocio
+## Alcance
 
-El sistema da soporte a la operación de transporte: gestión de viajes, liquidaciones y facturación electrónica conforme a los requisitos de CFDI y Carta Porte. Se desarrolla y mantiene mediante consultoría independiente.
+- Adecuaciones para Carta Porte.
+- Adecuaciones para CFDI 4.0.
+- Módulo de gestor de documentos con patrón SAGA y SignalR.
 
-## Mi rol
+## Periodo
 
-Desarrollador Full Stack en consultoría independiente (Jun. 2008 – Actualidad). Responsable del diseño, desarrollo y mantenimiento del sistema, de la modernización de su stack legado y de la automatización de despliegues.
-
-## Arquitectura y solución
-
-- Capa de aplicación con ASP.NET Core, Aurelia y C#.
-- Acceso a datos con EF Core sobre PostgreSQL.
-- Integración de facturación electrónica para CFDI y Carta Porte.
-- Automatización de despliegues con GitHub Actions e IIS.
-- Modernización desde Silverlight y SQL Server hacia Aurelia, ASP.NET Core, EF Core y PostgreSQL.
-
-## Trabajo realizado
-
-- Diseño, desarrollo y mantenimiento de un sistema de gestión de transporte, viajes, liquidaciones y facturación electrónica (CFDI y Carta Porte).
-- Modernización de Silverlight y SQL Server hacia Aurelia, ASP.NET Core, EF Core y PostgreSQL.
-- Automatización de despliegues con GitHub Actions e IIS.
+Jun. 2021 – Actualidad.

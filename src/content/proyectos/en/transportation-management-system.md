@@ -1,36 +1,23 @@
 ---
 locale: en
-title: Transportation Management System
-description: "Transportation management system covering trips, settlements and electronic invoicing (CFDI and Carta Porte)."
-date: 2008-06-01
+title: "Transportation Management System: Carta Porte and CFDI 4.0"
+description: "Adaptations for Carta Porte and CFDI 4.0, plus a document manager module using the SAGA pattern and SignalR."
+date: 2021-06-01
 role: Full Stack Developer
-stack:
-  [ASP.NET Core, Aurelia, C#, EF Core, PostgreSQL, CFDI, Carta Porte, GitHub Actions, IIS]
+stack: [Carta Porte, CFDI 4.0, SAGA, SignalR]
 featured: true
 ---
 
 ## Overview
 
-Design, development and maintenance of a transportation management system covering trips, settlements and electronic invoicing, including CFDI and Carta Porte.
+Transportation management system adaptations for Carta Porte and CFDI 4.0, including a document manager module.
 
-## Business Context
+## Scope
 
-The system supports transportation operations: trip management, settlements and electronic invoicing according to CFDI and Carta Porte requirements. It is developed and maintained through independent consulting.
+- Carta Porte adaptations.
+- CFDI 4.0 adaptations.
+- Document manager module with the SAGA pattern and SignalR.
 
-## My Role
+## Period
 
-Full Stack Developer through independent consulting (Jun. 2008 – Present). Responsible for designing, developing and maintaining the system, as well as modernizing its legacy stack and automating deployments.
-
-## Architecture and Solution
-
-- Application layer built with ASP.NET Core, Aurelia and C#.
-- Data access with EF Core over PostgreSQL.
-- Electronic invoicing integration for CFDI and Carta Porte.
-- Deployment automation using GitHub Actions and IIS.
-- Modernization from Silverlight and SQL Server to Aurelia, ASP.NET Core, EF Core and PostgreSQL.
-
-## Key Work
-
-- Design, develop and maintain the transportation management system covering trips, settlements and electronic invoicing (CFDI and Carta Porte).
-- Modernize Silverlight and SQL Server applications using Aurelia, ASP.NET Core, EF Core and PostgreSQL.
-- Automate deployments with GitHub Actions and IIS.
+Jun. 2021 – Present.
