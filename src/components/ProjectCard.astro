@@ -11,7 +11,7 @@ interface Props {
 
 const { project, locale } = Astro.props;
 const t = ui[locale];
-const { title, description, role, stack } = project.data;
+const { title, description, role, stack, aiAssisted } = project.data;
 const { slug } = splitContentId(project.id);
 const href = projectPath(slug, locale);
 ---
@@ -19,6 +19,7 @@ const href = projectPath(slug, locale);
 <a class="project-card" href={href}>
   <ProjectDiagram locale={locale} />
   <h2>{title}</h2>
+  {aiAssisted && <span class="ai-badge">{t.projects.aiAssisted}</span>}
   {role && <p class="featured-role">{t.projects.role}: {role}</p>}
   <p>{description}</p>
   {

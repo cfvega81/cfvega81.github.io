@@ -13,7 +13,7 @@ interface Props {
 const { project, locale } = Astro.props;
 const t = ui[locale];
 const { Content } = await render(project);
-const { title, description, role, stack, link, repo } = project.data;
+const { title, description, role, stack, aiAssisted, link, repo } = project.data;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -25,6 +25,7 @@ const { title, description, role, stack, link, repo } = project.data;
       <p class="lead">{description}</p>
       <div class="article-meta">
         {role && <span>{t.projects.role}: {role}</span>}
+        {aiAssisted && <span class="ai-badge">{t.projects.aiAssisted}</span>}
       </div>
       {
         stack.length > 0 && (

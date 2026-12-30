@@ -10,6 +10,7 @@ const proyectos = defineCollection({
     date: z.coerce.date(),
     role: z.string().optional(),
     stack: z.array(z.string()).default([]),
+    aiAssisted: z.boolean().default(false),
     featured: z.boolean().default(false),
     link: z.string().url().optional(),
     repo: z.string().url().optional(),

@@ -120,6 +120,9 @@ const linkedin = content.socials.find((social) => social.label.toLowerCase() ===
                   {primaryProject.data.role && (
                     <p class="featured-role">{primaryProject.data.role}</p>
                   )}
+                  {primaryProject.data.aiAssisted && (
+                    <span class="ai-badge">{t.projects.aiAssisted}</span>
+                  )}
                   <p class="featured-desc">{primaryProject.data.description}</p>
                   {primaryProject.data.stack.length > 0 && (
                     <div class="tags">
