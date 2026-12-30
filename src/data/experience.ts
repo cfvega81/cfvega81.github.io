@@ -15,11 +15,13 @@ export const experience: Record<Locale, Role[]> = {
       title: 'Senior Non-SAP Developer',
       period: 'Jun. 2018 – Present',
       highlights: [
-        'Develop and modernize a financial document management solution for a financial institution using Blazor 10, .NET 10, Clean Architecture, MediatR, EF Core and ADO.NET.',
-        'Integrate authentication and authorization using Keycloak, OpenID Connect and JWT, as well as enterprise messaging with IBM MQ.',
-        'Adopt AI tools, agents and skills to support development, technical analysis and documentation.',
-        'Develop inventory solutions using Angular, .NET microservices and Azure; enterprise applications using ASP.NET MVC, AngularJS, Oracle and SignalR.',
-        'Led application and database server migrations.',
+        'Develop and modernize a financial document management solution for a financial institution using Blazor 10, .NET 10, Clean Architecture, MediatR, EF Core, and ADO.NET.',
+        'Implement authentication and authorization using Keycloak, OpenID Connect (OIDC), and JWT, as well as enterprise messaging integration with IBM MQ.',
+        'Develop Angular front-end applications integrated with Keycloak and Java-based microservices, leveraging Angular dependency injection and injection tokens.',
+        'Leverage AI tools, agents, and skills to support software development, technical analysis, and documentation.',
+        'Design and develop inventory management solutions using Angular, .NET microservices, and Microsoft Azure.',
+        'Develop and maintain enterprise applications using ASP.NET MVC, AngularJS, Oracle Database, and SignalR.',
+        'Lead application and database server migration initiatives.'
       ],
     },
     {
@@ -29,6 +31,7 @@ export const experience: Record<Locale, Role[]> = {
       highlights: [
         'Design, develop and maintain a transportation management system covering trips, settlements and electronic invoicing (CFDI and Carta Porte).',
         'Modernize Silverlight and SQL Server applications using Aurelia, ASP.NET Core, EF Core and PostgreSQL; automate deployments with GitHub Actions and IIS.',
+        'Designed and implemented a document management solution leveraging the Saga pattern for workflow orchestration and SignalR for real-time communication, enabling coordinated document generation, downloads, and direct printing.'
       ],
     },
     {
@@ -110,11 +113,13 @@ export const experience: Record<Locale, Role[]> = {
       title: 'Desarrollador Sr. Non SAP',
       period: 'Jun. 2018 – Actualidad',
       highlights: [
-        'Desarrollo y modernización de una solución de manejo de documentos financieros de una institución financiera con Blazor 10, .NET 10, Clean Architecture, MediatR, EF Core y ADO.NET.',
-        'Integración de autenticación y autorización mediante Keycloak, OpenID Connect y JWT, así como mensajería empresarial con IBM MQ.',
-        'Adopción de herramientas de IA, agentes y skills para apoyar actividades de desarrollo, análisis técnico y documentación.',
-        'Desarrollo de soluciones de inventario con Angular, microservicios .NET y Azure; aplicaciones empresariales con ASP.NET MVC, AngularJS, Oracle y SignalR.',
-        'Liderazgo técnico de migraciones de servidores aplicativos y bases de datos.',
+        'Desarrollo y modernización de una solución de gestión de documentos financieros para una institución financiera utilizando Blazor 10, .NET 10, Clean Architecture, MediatR, EF Core y ADO.NET.',
+        'Implementación de mecanismos de autenticación y autorización mediante Keycloak, OpenID Connect (OIDC) y JWT, así como integración de mensajería empresarial con IBM MQ.',
+        'Desarrollo de aplicaciones frontend con Angular, integradas con Keycloak y microservicios basados en Java, aprovechando los mecanismos de inyección de dependencias y tokens de inyección de Angular.',
+        'Aplicación de herramientas de inteligencia artificial, agentes y skills para apoyar el desarrollo de software, el análisis técnico y la documentación.',
+        'Diseño y desarrollo de soluciones de gestión de inventarios utilizando Angular, microservicios .NET y Microsoft Azure.',
+        'Desarrollo y mantenimiento de aplicaciones empresariales utilizando ASP.NET MVC, AngularJS, Oracle Database y SignalR.',
+        'Liderazgo de iniciativas de migración de servidores de aplicaciones y bases de datos.'
       ],
     },
     {
@@ -124,6 +129,7 @@ export const experience: Record<Locale, Role[]> = {
       highlights: [
         'Diseño, desarrollo y mantenimiento de un sistema de gestión de transporte, viajes, liquidaciones y facturación electrónica (CFDI y Carta Porte).',
         'Modernización de Silverlight y SQL Server hacia Aurelia, ASP.NET Core, EF Core y PostgreSQL; automatización de despliegues con GitHub Actions e IIS.',
+        'Diseñé e implementé una solución de gestión documental utilizando el patrón Saga para la orquestación de flujos de trabajo y SignalR para la comunicación en tiempo real, permitiendo coordinar la generación, descarga e impresión directa de documentos.'
       ],
     },
     {
