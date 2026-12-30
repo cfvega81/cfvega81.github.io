@@ -1,46 +1,417 @@
 ---
 import { ui, type Locale } from '../i18n';
 
-interface Props {
-  locale: Locale;
+interface DiagramLayer {
+  id: string;
+  label: string;
+  detail?: string;
+  highlight?: boolean;
 }
 
-const { locale } = Astro.props;
+interface DiagramRelation {
+  from: string;
+  to: string;
+  label?: string;
+}
+
+interface DiagramConfig {
+  caption?: string;
+  layers: DiagramLayer[];
+  relations?: DiagramRelation[];
+}
+
+interface Props {
+  locale: Locale;
+  diagram?: DiagramConfig | null;
+}
+
+const { locale, diagram } = Astro.props;
 const t = ui[locale].home;
+
+const fallback: DiagramConfig = {
+  caption: t.diagramLabel,
+  layers: [
+    { id: 'frontend', label: t.diagramFrontend },
+    { id: 'application', label: t.diagramApplication, highlight: true },
+    { id: 'integration', label: t.diagramIntegration },
+  ],
+  relations: [
+    { from: 'frontend', to: 'application' },
+    { from: 'application', to: 'integration' },
+  ],
+};
+
+const config = diagram && diagram.layers.length > 0 ? diagram : fallback;
+const layers = config.layers;
+const ids = new Set(layers.map((layer) => layer.id));
+const relations = (config.relations ?? []).filter(
+  (relation) => relation.from !== relation.to && ids.has(relation.from) && ids.has(relation.to)
+);
+const caption = config.caption ?? t.diagramLabel;
+const count = layers.length;
+const vertical = count > 4;
+const uid = Math.random().toString(36).slice(2, 8);
+const markerId = `diagram-arrow-${uid}`;
+
+function wrapText(text: string, maxChars: number, maxLines = 2): string[] {
+  const words = text.trim().split(/\s+/);
+  const lines: string[] = [];
+  let current = '';
+  let overflow = false;
+
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length <= maxChars || !current) {
+      current = next;
+    } else {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines) {
+        overflow = true;
+        current = '';
+        break;
+      }
+    }
+  }
+
+  if (!overflow && current) {
+    if (lines.length < maxLines) lines.push(current);
+    else overflow = true;
+  }
+
+  if (overflow) {
+    if (lines.length === 0) lines.push(text);
+    const index = Math.min(lines.length - 1, maxLines - 1);
+    lines.length = index + 1;
+    const last = lines[index];
+    lines[index] = last.endsWith('…') ? last : `${last.slice(0, Math.max(1, maxChars - 1))}…`;
+  }
+
+  return lines.length > 0 ? lines : [text];
+}
+
+interface BoxText {
+  text: string;
+  y: number;
+  size: number;
+  font: string;
+  opacity: number;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  layer: DiagramLayer;
+  texts: BoxText[];
+}
+
+interface Edge {
+  d: string;
+  label?: string;
+  labelX: number;
+  labelY: number;
+  labelAnchor: 'start' | 'middle' | 'end';
+  labelRotate?: string;
+}
+
+let width = 420;
+let height = 190;
+const boxes: Box[] = [];
+const edges: Edge[] = [];
+const indexById = new Map(layers.map((layer, index) => [layer.id, index]));
+
+function buildBoxTexts(
+  layer: DiagramLayer,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number,
+  labelFont: number,
+  detailFont: number
+): BoxText[] {
+  const labelMaxChars = Math.max(7, Math.floor((boxW - 10) / (labelFont * 0.58)));
+  const detailMaxChars = Math.max(8, Math.floor((boxW - 10) / (detailFont * 0.58)));
+  const texts: BoxText[] = [];
+
+  if (layer.detail) {
+    const labelLines = wrapText(layer.label, labelMaxChars, 1);
+    const detailLines = wrapText(layer.detail, detailMaxChars, 1);
+    texts.push({
+      text: labelLines[0],
+      y: boxY + boxH / 2 - 5,
+      size: labelFont,
+      font: 'var(--font-code)',
+      opacity: 1,
+    });
+    texts.push({
+      text: detailLines[0],
+      y: boxY + boxH / 2 + 10,
+      size: detailFont,
+      font: 'var(--font-body)',
+      opacity: 0.75,
+    });
+  } else {
+    const labelLines = wrapText(layer.label, labelMaxChars, 2);
+    const lineHeight = labelFont + 2;
+    const totalHeight = (labelLines.length - 1) * lineHeight;
+    labelLines.forEach((line, index) => {
+      texts.push({
+        text: line,
+        y: boxY + boxH / 2 + 3.5 - totalHeight / 2 + index * lineHeight,
+        size: labelFont,
+        font: 'var(--font-code)',
+        opacity: 1,
+      });
+    });
+  }
+
+  return texts;
+}
+
+if (!vertical) {
+  width = 420;
+  height = 190;
+  const side = 18;
+  const gap = count === 1 ? 0 : count >= 4 ? 14 : 22;
+  const boxW = count === 1 ? 170 : Math.min(170, (width - side * 2 - gap * (count - 1)) / count);
+  const boxH = 54;
+  const boxY = 58;
+  const rowW = count * boxW + (count - 1) * gap;
+  const startX = (width - rowW) / 2;
+  const labelFont = boxW < 90 ? 9 : 10.5;
+  const detailFont = boxW < 90 ? 7.2 : 8;
+
+  layers.forEach((layer, index) => {
+    const x = startX + index * (boxW + gap);
+    boxes.push({
+      x,
+      y: boxY,
+      width: boxW,
+      height: boxH,
+      layer,
+      texts: buildBoxTexts(layer, x, boxY, boxW, boxH, labelFont, detailFont),
+    });
+  });
+
+  for (const relation of relations) {
+    const si = indexById.get(relation.from)!;
+    const ti = indexById.get(relation.to)!;
+    const source = boxes[si];
+    const target = boxes[ti];
+
+    if (ti === si + 1) {
+      const x1 = source.x + source.width;
+      const x2 = target.x;
+      const y = source.y + source.height / 2;
+      edges.push({
+        d: `M ${x1} ${y} H ${x2 - 2}`,
+        label: relation.label,
+        labelX: (x1 + x2) / 2,
+        labelY: y - 7,
+        labelAnchor: 'middle',
+      });
+    } else if (ti === si - 1) {
+      const x1 = source.x;
+      const x2 = target.x + target.width;
+      const y = source.y + source.height / 2;
+      edges.push({
+        d: `M ${x1} ${y} H ${x2 + 2}`,
+        label: relation.label,
+        labelX: (x1 + x2) / 2,
+        labelY: y - 7,
+        labelAnchor: 'middle',
+      });
+    } else if (ti > si) {
+      const x1 = source.x + source.width / 2;
+      const x2 = target.x + target.width / 2;
+      const mx = (x1 + x2) / 2;
+      edges.push({
+        d: `M ${x1} ${source.y} Q ${mx} 18 ${x2} ${target.y}`,
+        label: relation.label,
+        labelX: mx,
+        labelY: 13,
+        labelAnchor: 'middle',
+      });
+    } else {
+      const x1 = source.x + source.width / 2;
+      const x2 = target.x + target.width / 2;
+      const mx = (x1 + x2) / 2;
+      edges.push({
+        d: `M ${x1} ${source.y + source.height} Q ${mx} 142 ${x2} ${target.y + target.height}`,
+        label: relation.label,
+        labelX: mx,
+        labelY: 154,
+        labelAnchor: 'middle',
+      });
+    }
+  }
+} else {
+  width = 420;
+  const padTop = 20;
+  const padBottom = 20;
+  const boxW = 320;
+  const boxH = 50;
+  const gap = 24;
+  const boxX = (width - boxW) / 2;
+  height = padTop + count * boxH + (count - 1) * gap + padBottom;
+  const labelFont = 10.5;
+  const detailFont = 8.2;
+
+  layers.forEach((layer, index) => {
+    const y = padTop + index * (boxH + gap);
+    boxes.push({
+      x: boxX,
+      y,
+      width: boxW,
+      height: boxH,
+      layer,
+      texts: buildBoxTexts(layer, boxX, y, boxW, boxH, labelFont, detailFont),
+    });
+  });
+
+  const cx = width / 2;
+  for (const relation of relations) {
+    const si = indexById.get(relation.from)!;
+    const ti = indexById.get(relation.to)!;
+    const source = boxes[si];
+    const target = boxes[ti];
+
+    if (ti === si + 1) {
+      const y1 = source.y + source.height;
+      const y2 = target.y;
+      edges.push({
+        d: `M ${cx} ${y1} V ${y2 - 2}`,
+        label: relation.label,
+        labelX: cx + 10,
+        labelY: (y1 + y2) / 2 + 3,
+        labelAnchor: 'start',
+      });
+    } else if (ti === si - 1) {
+      const y1 = source.y;
+      const y2 = target.y + target.height;
+      edges.push({
+        d: `M ${cx} ${y1} V ${y2 + 2}`,
+        label: relation.label,
+        labelX: cx + 10,
+        labelY: (y1 + y2) / 2 + 3,
+        labelAnchor: 'start',
+      });
+    } else if (ti > si) {
+      const y1 = source.y + source.height / 2;
+      const y2 = target.y + target.height / 2;
+      const sideX = 26;
+      const midY = (y1 + y2) / 2;
+      edges.push({
+        d: `M ${source.x} ${y1} H ${sideX} V ${y2} H ${target.x - 2}`,
+        label: relation.label,
+        labelX: sideX - 8,
+        labelY: midY,
+        labelAnchor: 'middle',
+        labelRotate: `rotate(-90 ${sideX - 8} ${midY})`,
+      });
+    } else {
+      const y1 = source.y + source.height / 2;
+      const y2 = target.y + target.height / 2;
+      const sideX = 394;
+      const midY = (y1 + y2) / 2;
+      edges.push({
+        d: `M ${source.x + source.width} ${y1} H ${sideX} V ${y2} H ${target.x + target.width + 2}`,
+        label: relation.label,
+        labelX: sideX + 8,
+        labelY: midY,
+        labelAnchor: 'middle',
+        labelRotate: `rotate(-90 ${sideX + 8} ${midY})`,
+      });
+    }
+  }
+}
 ---
 
-<div class="diagram" role="img" aria-label={t.diagramLabel}>
-  <svg class="diagram-svg" viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<div class:list={['diagram', { 'diagram--vertical': vertical }]} role="img" aria-label={caption}>
+  <svg
+    class:list={['diagram-svg', { 'diagram-svg--vertical': vertical }]}
+    viewBox={`0 0 ${width} ${height}`}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <marker
+        id={markerId}
+        viewBox="0 0 6 6"
+        markerWidth="6"
+        markerHeight="6"
+        refX="5.5"
+        refY="3"
+        orient="auto"
+        markerUnits="userSpaceOnUse"
+      >
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--diagram-accent)" />
+      </marker>
+    </defs>
+
     <g stroke="var(--diagram-line)" stroke-width="1">
-      <path d="M18 150h384" stroke-dasharray="3 5" opacity="0.7" />
-      <path d="M18 34h384" stroke-dasharray="3 5" opacity="0.45" />
-      <circle cx="24" cy="24" r="3" fill="var(--diagram-blue)" stroke="none" />
-      <circle cx="396" cy="24" r="2" fill="var(--diagram-accent)" stroke="none" />
+      <path d={`M18 16 H ${width - 18}`} stroke-dasharray="3 5" opacity="0.35" />
+      <path d={`M18 ${height - 16} H ${width - 18}`} stroke-dasharray="3 5" opacity="0.55" />
+      <circle cx="10" cy="10" r="2.5" fill="var(--diagram-blue)" stroke="none" />
+      <circle cx={width - 10} cy="10" r="2" fill="var(--diagram-accent)" stroke="none" />
     </g>
 
-    <g stroke="var(--diagram-accent)" stroke-width="1.4" opacity="0.8">
-      <path d="M130 74h22" />
-      <path d="M270 74h22" />
-      <path d="M72 106v18h272v-18" />
-      <path d="M200 124v16" />
+    <g stroke="var(--diagram-accent)" stroke-width="1.2" fill="none" opacity="0.85">
+      {edges.map((edge) => <path d={edge.d} marker-end={`url(#${markerId})`} />)}
     </g>
+
+    {
+      edges
+        .filter((edge) => edge.label)
+        .map((edge) => (
+          <text
+            x={edge.labelX}
+            y={edge.labelY}
+            text-anchor={edge.labelAnchor}
+            transform={edge.labelRotate}
+            font-family="var(--font-code)"
+            font-size="7.5"
+            fill="var(--diagram-text)"
+            opacity="0.78"
+          >
+            {edge.label}
+          </text>
+        ))
+    }
 
     <g>
-      <rect x="18" y="48" width="112" height="54" rx="10" fill="var(--diagram-box)" stroke="var(--diagram-line)" />
-      <text x="74" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramFrontend}</text>
-
-      <rect x="152" y="48" width="118" height="54" rx="10" fill="var(--diagram-box-strong)" stroke="var(--diagram-blue)" />
-      <text x="211" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramApplication}</text>
-
-      <rect x="292" y="48" width="110" height="54" rx="10" fill="var(--diagram-box)" stroke="var(--diagram-line)" />
-      <text x="347" y="78" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--diagram-text)">{t.diagramIntegration}</text>
-    </g>
-
-    <g>
-      <rect x="168" y="138" width="64" height="20" rx="6" fill="var(--diagram-box)" stroke="var(--diagram-line)" opacity="0.9" />
-      <circle cx="180" cy="148" r="2.5" fill="var(--diagram-accent)" />
-      <path d="M188 148h32" stroke="var(--diagram-line)" stroke-width="2" stroke-linecap="round" />
+      {
+        boxes.map((box) => (
+          <>
+            <rect
+              x={box.x}
+              y={box.y}
+              width={box.width}
+              height={box.height}
+              rx="10"
+              fill={box.layer.highlight ? 'var(--diagram-box-strong)' : 'var(--diagram-box)'}
+              stroke={box.layer.highlight ? 'var(--diagram-blue)' : 'var(--diagram-line)'}
+            />
+            {box.texts.map((item) => (
+              <text
+                x={box.x + box.width / 2}
+                y={item.y}
+                text-anchor="middle"
+                font-family={item.font}
+                font-size={item.size}
+                fill="var(--diagram-text)"
+                opacity={item.opacity}
+              >
+                {item.text}
+              </text>
+            ))}
+          </>
+        ))
+      }
     </g>
   </svg>
-  <span class="diagram-caption">{t.diagramLabel}</span>
+  <span class="diagram-caption">{caption}</span>
 </div>

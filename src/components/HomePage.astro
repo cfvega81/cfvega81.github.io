@@ -109,7 +109,7 @@ const linkedin = content.socials.find((social) => social.label.toLowerCase() ===
           primaryProject ? (
             <>
               <div class="featured">
-                <ProjectDiagram locale={locale} />
+                <ProjectDiagram locale={locale} diagram={primaryProject.data.diagram} />
                 <div class="featured-body">
                   <p class="featured-eyebrow">{content.discipline}</p>
                   <h3 class="featured-title">

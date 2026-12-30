@@ -17,7 +17,7 @@ const href = projectPath(slug, locale);
 ---
 
 <a class="project-card" href={href}>
-  <ProjectDiagram locale={locale} />
+  <ProjectDiagram locale={locale} diagram={project.data.diagram} />
   <h2>{title}</h2>
   {aiAssisted && <span class="ai-badge">{t.projects.aiAssisted}</span>}
   {role && <p class="featured-role">{t.projects.role}: {role}</p>}

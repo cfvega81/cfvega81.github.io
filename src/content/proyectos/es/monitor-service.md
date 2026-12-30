@@ -7,6 +7,32 @@ role: Desarrollador
 stack: [.NET 10, Windows Service, SQLite, FTS5, QuestPDF, xUnit]
 aiAssisted: true
 featured: false
+diagram:
+  caption: "Flujo de Monitor Service"
+  layers:
+    - id: collectors
+      label: Colectores
+      detail: "Disco · memoria · Defender · logs"
+    - id: engine
+      label: Motor determinista
+      detail: "Evaluadores · FTS5 · narrativa IA"
+      highlight: true
+    - id: outputs
+      label: Reporte e historial
+      detail: "PDF · SQLite"
+    - id: delivery
+      label: Entrega
+      detail: "SMTP · retención"
+  relations:
+    - from: collectors
+      to: engine
+      label: Evidencia
+    - from: engine
+      to: outputs
+      label: Resultados
+    - from: outputs
+      to: delivery
+      label: Reporte PDF
 ---
 
 ## Resumen

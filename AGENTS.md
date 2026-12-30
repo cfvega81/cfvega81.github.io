@@ -21,7 +21,7 @@ Personal portfolio for `cfvega81.github.io`, built with Astro 5 (static output) 
 - `src/layouts/BaseLayout.astro` — HTML shell, locale-aware nav, language switch, hreflang alternates, footer, inline theme toggle script (localStorage key `theme`; dark is default).
 - `src/styles/global.css` — Deep Blue Asymmetric Bento Grid design tokens and all styling under `:root` (dark) / `:root[data-theme="light"]`. Native CSS Grid/Flexbox only; no Tailwind or CSS frameworks.
 - `src/components/HomePage.astro` — 12-column bento grid (card classes `bento-*`); interior page components share the same card/token system.
-- `src/components/Icon.astro` — inline Lucide-style SVG icons; `ProjectDiagram.astro` — conceptual architecture diagram using `--diagram-*` tokens that stay dark in both themes.
+- `src/components/Icon.astro` — inline Lucide-style SVG icons; `ProjectDiagram.astro` — renders each project's `diagram` frontmatter (`layers` + `relations`, auto-layout for 1–4 horizontal / 5+ vertical) using `--diagram-*` tokens; falls back to the default 3-layer diagram when absent.
 - `src/content.config.ts` — collections `proyectos` and `notas` (glob loader, zod schemas). Rendering uses `render(entry)` from `astro:content`, not `entry.render()`.
 - `src/lib/content.ts` — derives locale/slug from collection ids (`en/foo` → slug `foo`) and builds localized detail URLs.
 - `public/cv/` — unmodified CV PDFs linked via `site[locale].cvUrl`; never edit the original PDFs in `docs/`.

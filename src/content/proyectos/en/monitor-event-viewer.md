@@ -7,6 +7,41 @@ role: Developer
 stack: [.NET 10, WPF, MVVM, Windows Event Log, xUnit]
 aiAssisted: true
 featured: false
+diagram:
+  caption: "WindowsEventGadget layers"
+  layers:
+    - id: source
+      label: Windows Event Log
+      detail: "Local event channels"
+    - id: reader
+      label: Incremental reader
+      detail: "Read-only extraction"
+      highlight: true
+    - id: state
+      label: Checkpoints and dedupe
+      detail: "Filter scopes · bounded dedupe"
+    - id: ui
+      label: WPF / MVVM UI
+      detail: "Conversation · commands · tray"
+    - id: storage
+      label: Local JSON storage
+      detail: "Preferences · checkpoints"
+  relations:
+    - from: source
+      to: reader
+      label: Events
+    - from: reader
+      to: state
+      label: Batches
+    - from: state
+      to: ui
+      label: Conversation
+    - from: ui
+      to: storage
+      label: Atomic writes
+    - from: storage
+      to: ui
+      label: Restore state
 ---
 
 ## Overview

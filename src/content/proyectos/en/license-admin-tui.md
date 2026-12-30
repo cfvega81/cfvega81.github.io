@@ -7,6 +7,29 @@ role: Developer
 stack: [Go, Bubble Tea, Lip Gloss]
 aiAssisted: true
 featured: false
+diagram:
+  caption: "License Admin TUI flow"
+  layers:
+    - id: operator
+      label: Operator
+      detail: "Keyboard · command palette"
+    - id: tui
+      label: License Admin TUI
+      detail: "Go · Bubble Tea · Lip Gloss"
+      highlight: true
+    - id: server
+      label: License Server
+      detail: "Admin API · X-Admin-Key"
+  relations:
+    - from: operator
+      to: tui
+      label: "Keys · commands"
+    - from: tui
+      to: server
+      label: "Admin HTTP"
+    - from: server
+      to: tui
+      label: "Accesses · logs · certs"
 ---
 
 ## Overview

@@ -7,6 +7,32 @@ role: Developer
 stack: [.NET 10, ASP.NET Core, SQLite, Roslyn, xUnit]
 aiAssisted: true
 featured: true
+diagram:
+  caption: "License Server architecture"
+  layers:
+    - id: clients
+      label: Clients
+      detail: "Monitor client · Admin tools"
+    - id: api
+      label: License API
+      detail: "Lease · Admin endpoints"
+      highlight: true
+    - id: storage
+      label: Data and keys
+      detail: "SQLite · CA · audit"
+    - id: trust
+      label: Trust anchor
+      detail: "LicenseTrust.dll"
+  relations:
+    - from: clients
+      to: api
+      label: "Signed lease · admin API"
+    - from: api
+      to: storage
+      label: "Accesses · audit · CA"
+    - from: api
+      to: trust
+      label: "Generated assembly"
 ---
 
 ## Overview

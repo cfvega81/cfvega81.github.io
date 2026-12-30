@@ -7,6 +7,32 @@ role: Developer
 stack: [.NET 10, Windows Service, SQLite, FTS5, QuestPDF, xUnit]
 aiAssisted: true
 featured: false
+diagram:
+  caption: "Monitor Service pipeline"
+  layers:
+    - id: collectors
+      label: Collectors
+      detail: "Disk · memory · Defender · logs"
+    - id: engine
+      label: Deterministic engine
+      detail: "Evaluators · FTS5 · AI narrative"
+      highlight: true
+    - id: outputs
+      label: Report and history
+      detail: "PDF · SQLite"
+    - id: delivery
+      label: Delivery
+      detail: "SMTP · retention"
+  relations:
+    - from: collectors
+      to: engine
+      label: Evidence
+    - from: engine
+      to: outputs
+      label: Results
+    - from: outputs
+      to: delivery
+      label: PDF report
 ---
 
 ## Overview

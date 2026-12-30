@@ -6,6 +6,25 @@ date: 2021-06-01
 role: Full Stack Developer
 stack: [Carta Porte, CFDI 4.0, SAGA, SignalR]
 featured: true
+diagram:
+  caption: "Transportation Management System flow"
+  layers:
+    - id: a
+      label: Frontend
+      detail: "Aurelia.IO · Typescript"
+    - id: b
+      label: Backend
+      detail: ".Net Core · Web Api · C# · Entity Framework · SignalR · SAGA"
+    - id: c
+      label: Database
+      detail: "PostgreSQL"
+  relations:
+    - from: a
+      to: b
+      label: "Communication"
+    - from: b
+      to: c
+      label: "Persistence"
 ---
 
 ## Overview

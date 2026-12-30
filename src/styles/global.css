@@ -833,6 +833,14 @@ a:hover {
   max-height: 190px;
 }
 
+.diagram--vertical {
+  align-items: stretch;
+}
+
+.diagram-svg--vertical {
+  max-height: none;
+}
+
 .diagram-caption {
   position: absolute;
   left: 0.65rem;
